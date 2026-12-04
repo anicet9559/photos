@@ -1,42 +1,3 @@
-// Liste de tes photos : ajoute simplement un bloc par nouvelle photo
-const photos = [
-  {
-    file: "20261124-MartinPecheurDEurope.webp",
-    title: "Martin-pêcheur d'Europe",
-    category: "oiseaux",
-    location: "Parc du Héron • Nov. 2026",
-    exif: "300 mm • f/5.6 • 1/1000s • ISO 800"
-  },
-  {
-    file: "20261124-HéronCendré.webp",
-    title: "Héron cendré",
-    category: "oiseaux",
-    location: "Parc du Héron • Nov. 2026",
-    exif: "300 mm • f/5.6 • 1/800s • ISO 400"
-  },
-  {
-    file: "20261201-GeaiDesChênes.webp",
-    title: "Geai des chênes",
-    category: "oiseaux",
-    location: "Villeneuve-d'Ascq • Déc. 2026",
-    exif: "300 mm • f/5.6 • 1/640s • ISO 800"
-  },
-  {
-    file: "20261124-PieBavarde.webp",
-    title: "Pie bavarde",
-    category: "oiseaux",
-    location: "Parc du Héron • Nov. 2026",
-    exif: "240 mm • f/5.3 • 1/800s • ISO 400"
-  },
-  {
-    file: "20261124-Lune.webp",
-    title: "Lune",
-    category: "ciel",
-    location: "Nov. 2026",
-    exif: "300 mm • f/8 • 1/250s • ISO 200"
-  }
-];
-
 const galleryEl = document.getElementById("gallery");
 const filterBtns = document.querySelectorAll(".filter-btn");
 const lightbox = document.getElementById("lightbox");
@@ -45,14 +6,16 @@ const lbTitle = document.getElementById("lb-title");
 const lbMeta = document.getElementById("lb-meta");
 const lbExif = document.getElementById("lb-exif");
 
-let currentList = [...photos];
+// 'photos' est chargé automatiquement depuis photos-data.js
+const allPhotos = typeof photos !== "undefined" ? photos : [];
+let currentList = [...allPhotos];
 let currentIndex = 0;
 
 // Génération de la grille
 function renderGallery(filter = "all") {
   currentList = filter === "all"
-    ? photos
-    : photos.filter(p => p.category === filter);
+    ? allPhotos
+    : allPhotos.filter(p => p.category === filter);
 
   galleryEl.innerHTML = currentList.map((photo, index) => `
     <article class="photo-card" data-index="${index}">
