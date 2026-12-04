@@ -4,11 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anicet T. — Photographie</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="site-header">
+    <div class="header-top-links">
+      <button id="btn-gear" class="ghost-btn" type="button">📷 Matériel & Démarche</button>
+      <button id="btn-map" class="ghost-btn" type="button">🗺️ Carte des spots</button>
+    </div>
+
     <div class="header-content">
       <h1>Anicet T.</h1>
       <p class="subtitle">Photographie animalière & nature — Hauts-de-France</p>
@@ -19,6 +25,18 @@
         <button class="filter-btn" data-filter="faune">Autre faune</button>
         <button class="filter-btn" data-filter="ciel">Ciel & Paysages</button>
       </nav>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="search" id="search-input" placeholder="Rechercher une espèce, un mois..." aria-label="Rechercher">
+        </div>
+        <select id="sort-select" aria-label="Trier les photos">
+          <option value="recent">Plus récentes</option>
+          <option value="oldest">Plus anciennes</option>
+          <option value="focal">Focale la plus longue</option>
+        </select>
+        <span id="photo-counter" class="photo-counter">0 photographie</span>
+      </div>
     </div>
   </header>
 
@@ -27,19 +45,28 @@
   </main>
 
   <footer class="site-footer">
-    <p>© 2026 Anicet T. alias zoubi — Tous droits réservés. Nikon D90 | 18-105 mm | 70-300 mm</p>
+    <p>© 2026 Anicet T. alias Zoubi - Tous droits réservés - Nikon D90 | 18-105 mm | 70-300 mm</p>
   </footer>
 
   <!-- Visionneuse plein écran (Lightbox) -->
   <div id="lightbox" class="lightbox" aria-hidden="true">
-    <button class="lb-close" aria-label="Fermer">&times;</button>
+    <div class="lb-top-bar">
+      <button id="lb-download" class="lb-action-btn" type="button" title="Télécharger avec signature © Zoubi">
+        ⬇ Télécharger (© Zoubi)
+      </button>
+      <button class="lb-close" aria-label="Fermer">&times;</button>
+    </div>
+
     <button class="lb-nav lb-prev" aria-label="Photo précédente">&#10094;</button>
-    
+
     <figure class="lb-content">
       <img id="lb-img" src="" alt="">
       <figcaption class="lb-caption">
         <div class="lb-header">
-          <h2 id="lb-title"></h2>
+          <div class="lb-title-row">
+            <h2 id="lb-title"></h2>
+            <em id="lb-latin" class="lb-latin"></em>
+          </div>
           <span id="lb-meta" class="lb-meta"></span>
         </div>
         <p id="lb-exif" class="lb-exif"></p>
@@ -49,7 +76,53 @@
     <button class="lb-nav lb-next" aria-label="Photo suivante">&#10095;</button>
   </div>
 
-  <script src="photos-data.js"></script>
+  <!-- Tiroir latéral : Matériel & Démarche -->
+  <aside id="gear-drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close="gear-drawer"></div>
+    <div class="drawer-panel">
+      <button class="drawer-close" data-close="gear-drawer" aria-label="Fermer">&times;</button>
+      <h2>Matériel & Démarche</h2>
+      <p class="drawer-intro">
+        Observations naturalistes et photographie d'affût autour de Villeneuve-d'Ascq (Parc du Héron) et dans les Hauts-de-France, dans le strict respect de la faune sauvage et sans dérangement des sites de nidification.
+      </p>
+
+      <div class="gear-block">
+        <h3>Boîtier</h3>
+        <ul>
+          <li><strong>Nikon D90</strong> — Capteur CMOS format DX (APS-C, facteur 1,5x)</li>
+        </ul>
+      </div>
+
+      <div class="gear-block">
+        <h3>Optiques</h3>
+        <ul>
+          <li><strong>AF-S DX Nikkor 70-300mm VR</strong> — Téléobjectif principal pour l'avifaune farouche (équivalent 105-450 mm)</li>
+          <li><strong>AF-S DX Nikkor 18-105mm VR</strong> — Polyvalent pour les ambiances et paysages</li>
+        </ul>
+      </div>
+
+      <div class="gear-block">
+        <h3>Terrain & Suivi</h3>
+        <ul>
+          <li>Trépied stable et tenue de camouflage pour l'affût au bord de l'eau</li>
+          <li>Contribution régulière aux inventaires naturalistes sur <strong>iNaturalist</strong> & <strong>Faune Hauts-de-France</strong></li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modale : Carte des spots -->
+  <div id="map-modal" class="modal" aria-hidden="true">
+    <div class="drawer-backdrop" data-close="map-modal"></div>
+    <div class="modal-panel">
+      <button class="drawer-close" data-close="map-modal" aria-label="Fermer">&times;</button>
+      <h2>Secteurs d'observation</h2>
+      <p class="modal-sub">Zones générales de prise de vue (localisations précises volontairement masquées pour la quiétude de la faune).</p>
+      <div id="spots-map"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="script.js"></script>
 </body>
 </html>
