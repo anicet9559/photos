@@ -51,6 +51,19 @@ let searchQuery = "";
 let sortMode = "recent";
 let mapInstance = null;
 
+// Blocage du clic droit et du glisser-déposer sur toutes les images
+document.addEventListener("contextmenu", e => {
+  if (e.target.tagName === "IMG" || e.target.closest(".photo-card") || e.target.closest(".lb-content")) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener("dragstart", e => {
+  if (e.target.tagName === "IMG") {
+    e.preventDefault();
+  }
+});
+
 function stripAccents(str) {
   return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
@@ -82,17 +95,19 @@ function parseFilename(filename, exifMap) {
     rawName = species;
   }
 
-  // On normalise en NFC avant de découper le CamelCase pour ne jamais séparer un accent
+  // Découpe stricte uniquement entre minuscule Unicode (\p{Ll}) et majuscule Unicode (\p{Lu})
   const title = rawName
     .normalize("NFC")
-    .replace(/([a-zà-ÿ])([A-ZÀ-Ÿ])/g, "$1 $2")
+    .replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2")
     .replace(/[-_]/g, " ")
     .replace(/\d+$/, "")
     .trim();
 
   const finalTitle = title.charAt(0).toUpperCase() + title.slice(1);
   const meta = exifMap[normName] || {};
-  const cleanExif = (meta.exif || "").replace(/DSC-RX10M4/gi, "Sony RX10 IV");
+  const cleanExif = (meta.exif || "")
+    .replace(/DSC-RX10M4/gi, "Sony RX10 IV")
+    .replace(/NIKON CORPORATION NIKON D90/gi, "Nikon D90");
 
   return {
     file: filename,
@@ -226,6 +241,7 @@ function showNext() {
   updateLightbox();
 }
 
+// Téléchargement avec incrustation discrète © zoubi en bas à droite
 lbDownloadBtn.addEventListener("click", () => {
   const photo = currentList[currentIndex];
   if (!photo) return;
@@ -240,25 +256,26 @@ lbDownloadBtn.addEventListener("click", () => {
 
     ctx.drawImage(img, 0, 0);
 
-    const fontSize = Math.max(20, Math.round(canvas.width * 0.022));
+    // Taille légèrement plus petite (1.4 % de la largeur) avec z minuscule
+    const fontSize = Math.max(14, Math.round(canvas.width * 0.014));
     const padding = Math.round(fontSize * 0.9);
-    ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.font = `500 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
     ctx.textAlign = "right";
     ctx.textBaseline = "bottom";
 
     ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
     ctx.shadowBlur = Math.round(fontSize * 0.35);
     ctx.shadowOffsetX = 1;
-    ctx.shadowOffsetY = 2;
+    ctx.shadowOffsetY = 1;
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-    ctx.fillText("© Zoubi", canvas.width - padding, canvas.height - padding);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+    ctx.fillText("© zoubi", canvas.width - padding, canvas.height - padding);
 
     canvas.toBlob(blob => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = photo.normFile.replace(/\.webp$/i, "-Zoubi.jpg");
+      a.download = photo.normFile.replace(/\.webp$/i, "-zoubi.jpg");
       document.body.appendChild(a);
       a.click();
       a.remove();
