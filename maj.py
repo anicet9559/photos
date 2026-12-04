@@ -3,7 +3,7 @@ import re
 import json
 from PIL import Image, ExifTags
 
-IMAGES_DIR = "images"
+IMAGES_DIR = "webp"
 OUTPUT_FILE = "photos-data.js"
 
 MOIS_FR = {
