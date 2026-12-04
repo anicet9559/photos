@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anicet Taxil — Photographie</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-content">
+      <h1>Anicet Taxil</h1>
+      <p class="subtitle">Photographie animalière & nature — Hauts-de-France</p>
+      
+      <nav class="filters" aria-label="Filtrer par catégorie">
+        <button class="filter-btn active" data-filter="all">Tout</button>
+        <button class="filter-btn" data-filter="oiseaux">Oiseaux</button>
+        <button class="filter-btn" data-filter="faune">Autre faune</button>
+        <button class="filter-btn" data-filter="ciel">Ciel & Paysages</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="gallery" class="gallery-grid"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Anicet Taxil — Tous droits réservés. Nikon D90.</p>
+  </footer>
+
+  <!-- Visionneuse plein écran (Lightbox) -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button class="lb-close" aria-label="Fermer">&times;</button>
+    <button class="lb-nav lb-prev" aria-label="Photo précédente">&#10094;</button>
+    
+    <figure class="lb-content">
+      <img id="lb-img" src="" alt="">
+      <figcaption class="lb-caption">
+        <div class="lb-header">
+          <h2 id="lb-title"></h2>
+          <span id="lb-meta" class="lb-meta"></span>
+        </div>
+        <p id="lb-exif" class="lb-exif"></p>
+      </figcaption>
+    </figure>
+
+    <button class="lb-nav lb-next" aria-label="Photo suivante">&#10095;</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
