@@ -19,7 +19,7 @@ function renderGallery(filter = "all") {
 
   galleryEl.innerHTML = currentList.map((photo, index) => `
     <article class="photo-card" data-index="${index}">
-      <img src="images/${photo.file}" alt="${photo.title}" loading="lazy">
+      <img src="webp/${photo.file}" alt="${photo.title}" loading="lazy">
       <div class="card-overlay">
         <span class="card-title">${photo.title}</span>
         <span class="card-meta">${photo.location}</span>
@@ -60,7 +60,7 @@ function closeLightbox() {
 
 function updateLightbox() {
   const photo = currentList[currentIndex];
-  lbImg.src = `images/${photo.file}`;
+  lbImg.src = `webp/${photo.file}`;
   lbImg.alt = photo.title;
   lbTitle.textContent = photo.title;
   lbMeta.textContent = photo.location;
