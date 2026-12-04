@@ -27,7 +27,6 @@ const CATEGORIES = {
   faune: ["renard", "chevreuil", "lapin", "ecureuil", "insecte", "papillon", "libellule", "grenouille"]
 };
 
-// Dictionnaire autonome des noms scientifiques
 const LATIN_NAMES = [
   { keys: ["martin pecheur", "martinp"], latin: "Alcedo atthis" },
   { keys: ["heron cendre", "heron"], latin: "Ardea cinerea" },
@@ -83,7 +82,9 @@ function parseFilename(filename, exifMap) {
     rawName = species;
   }
 
+  // On normalise en NFC avant de découper le CamelCase pour ne jamais séparer un accent
   const title = rawName
+    .normalize("NFC")
     .replace(/([a-zà-ÿ])([A-ZÀ-Ÿ])/g, "$1 $2")
     .replace(/[-_]/g, " ")
     .replace(/\d+$/, "")
@@ -91,14 +92,16 @@ function parseFilename(filename, exifMap) {
 
   const finalTitle = title.charAt(0).toUpperCase() + title.slice(1);
   const meta = exifMap[normName] || {};
+  const cleanExif = (meta.exif || "").replace(/DSC-RX10M4/gi, "Sony RX10 IV");
 
   return {
-    file: normName,
+    file: filename,
+    normFile: normName,
     title: finalTitle,
     latin: getLatinName(finalTitle),
     category: guessCategory(finalTitle),
     location: dateStr,
-    exif: meta.exif || "",
+    exif: cleanExif,
     focal: meta.focal || 0,
     blur: meta.blur || ""
   };
@@ -106,7 +109,6 @@ function parseFilename(filename, exifMap) {
 
 async function loadPortfolio() {
   try {
-    // 1. Chargement parallèle de la liste GitHub et des EXIF générés par sync.py
     const [filesRes, exifRes] = await Promise.all([
       fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${FOLDER}`),
       fetch("exif-data.json?t=" + Date.now()).catch(() => null)
@@ -130,12 +132,10 @@ async function loadPortfolio() {
 function applyFiltersAndRender() {
   let list = [...allPhotos];
 
-  // Filtre par catégorie
   if (activeFilter !== "all") {
     list = list.filter(p => p.category === activeFilter);
   }
 
-  // Recherche instantanée (titre, latin ou mois)
   if (searchQuery.trim() !== "") {
     const q = stripAccents(searchQuery.trim());
     list = list.filter(p =>
@@ -145,13 +145,12 @@ function applyFiltersAndRender() {
     );
   }
 
-  // Tri dynamique
   if (sortMode === "recent") {
-    list.sort((a, b) => b.file.localeCompare(a.file));
+    list.sort((a, b) => b.normFile.localeCompare(a.normFile));
   } else if (sortMode === "oldest") {
-    list.sort((a, b) => a.file.localeCompare(b.file));
+    list.sort((a, b) => a.normFile.localeCompare(b.normFile));
   } else if (sortMode === "focal") {
-    list.sort((a, b) => (b.focal - a.focal) || b.file.localeCompare(a.file));
+    list.sort((a, b) => (b.focal - a.focal) || b.normFile.localeCompare(a.normFile));
   }
 
   currentList = list;
@@ -174,7 +173,6 @@ function applyFiltersAndRender() {
   });
 }
 
-// Événements filtres, recherche et tri
 filterBtns.forEach(btn => {
   btn.addEventListener("click", () => {
     filterBtns.forEach(b => b.classList.remove("active"));
@@ -194,7 +192,6 @@ sortSelect.addEventListener("change", e => {
   applyFiltersAndRender();
 });
 
-// Lightbox
 function openLightbox(index) {
   currentIndex = index;
   updateLightbox();
@@ -229,7 +226,6 @@ function showNext() {
   updateLightbox();
 }
 
-// Téléchargement avec incrustation © Zoubi en bas à droite
 lbDownloadBtn.addEventListener("click", () => {
   const photo = currentList[currentIndex];
   if (!photo) return;
@@ -244,14 +240,12 @@ lbDownloadBtn.addEventListener("click", () => {
 
     ctx.drawImage(img, 0, 0);
 
-    // Taille proportionnelle à l'image
     const fontSize = Math.max(20, Math.round(canvas.width * 0.022));
     const padding = Math.round(fontSize * 0.9);
     ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
     ctx.textAlign = "right";
     ctx.textBaseline = "bottom";
 
-    // Ombre portée pour rester lisible sur fond clair comme sombre
     ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
     ctx.shadowBlur = Math.round(fontSize * 0.35);
     ctx.shadowOffsetX = 1;
@@ -264,7 +258,7 @@ lbDownloadBtn.addEventListener("click", () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = photo.file.replace(/\.webp$/i, "-Zoubi.jpg");
+      a.download = photo.normFile.replace(/\.webp$/i, "-Zoubi.jpg");
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -285,7 +279,6 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") showNext();
 });
 
-// Tiroir Matériel & Modale Carte Leaflet
 document.getElementById("btn-gear").addEventListener("click", () => {
   document.getElementById("gear-drawer").classList.add("open");
 });
